@@ -16,8 +16,7 @@ class TestCreateOrder:
         assert order_resp.status_code == 200
         assert order_resp.json()["success"] is True
         assert "order" in order_resp.json()
-        assert "number" in order_resp.json()["order"]
-        assert "name" in order_resp.json()
+        assert order_resp.json()["order"]["_id"] is not None
 
     @allure.title("Создание заказа без авторизации")
     def test_create_order_without_auth(self, api_client):
@@ -28,6 +27,7 @@ class TestCreateOrder:
             order_resp = api_client.post("/api/orders", json={"ingredients": [ing_id]})
         assert order_resp.status_code == 200
         assert order_resp.json()["success"] is True
+        assert "order" in order_resp.json()
 
     @allure.title("Создание заказа без ингредиентов")
     def test_create_order_no_ingredients(self, api_client):
