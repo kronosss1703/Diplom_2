@@ -5,7 +5,7 @@ from helpers.user_data import generate_random_user
 class TestCreateOrder:
     @allure.title("Создание заказа с авторизацией")
     def test_create_order_with_auth(self, api_client, created_user):
-        user, token = created_user
+        user, token, _ = created_user
         with allure.step("Установка токена авторизации"):
             api_client.set_access_token(token)
         with allure.step("Получение ингредиента"):
@@ -15,6 +15,9 @@ class TestCreateOrder:
             order_resp = api_client.post("/api/orders", json={"ingredients": [ing_id]})
         assert order_resp.status_code == 200
         assert order_resp.json()["success"] is True
+        assert "order" in order_resp.json()
+        assert "number" in order_resp.json()["order"]
+        assert "name" in order_resp.json()
 
     @allure.title("Создание заказа без авторизации")
     def test_create_order_without_auth(self, api_client):
@@ -31,4 +34,5 @@ class TestCreateOrder:
         with allure.step("Создание заказа с пустым списком ингредиентов"):
             order_resp = api_client.post("/api/orders", json={"ingredients": []})
         assert order_resp.status_code == 400
+        assert order_resp.json()["success"] is False
         assert order_resp.json()["message"] == "Ingredient ids must be provided"
